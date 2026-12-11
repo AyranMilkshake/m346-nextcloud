@@ -14,14 +14,28 @@ export DEBIAN_FRONTEND=noninteractive
 
 say() { echo "$*" | tee /dev/console 2>/dev/null || echo "$*"; }
 
+# apt-get mit Wiederholung: Mirror-Fehler (z. B. 404 bei security.ubuntu.com)
+# treten direkt nach dem Boot auf, wenn der Paketindex noch veraltet ist.
+apt_install() {
+  local versuch
+  for versuch in 1 2 3; do
+    if apt-get update -y && apt-get install -y "$@"; then
+      return 0
+    fi
+    say "[apt] Versuch ${versuch}/3 fehlgeschlagen, neuer Versuch in 15 s ..."
+    sleep 15
+  done
+  say "[apt] FEHLER: Pakete konnten nach 3 Versuchen nicht installiert werden"
+  return 1
+}
+
 WEBROOT=/var/www/nextcloud
 DATADIR=/var/nextcloud-data
 NC_URL="https://download.nextcloud.com/server/releases/latest.tar.bz2"
 
 say "[web] Start $(date -Is)"
 
-apt-get update -y
-apt-get install -y apache2 libapache2-mod-php \
+apt_install apache2 libapache2-mod-php \
   php php-cli php-mysql php-gd php-curl php-mbstring php-intl php-gmp \
   php-bcmath php-xml php-zip php-imagick php-apcu \
   mariadb-client curl bzip2 unzip netcat-openbsd ufw
