@@ -35,6 +35,18 @@ NC_URL="https://download.nextcloud.com/server/releases/latest.tar.bz2"
 
 say "[web] Start $(date -Is)"
 
+# --- apt-Proxy fuer den DB-Server -----------------------------------------------
+# Der DB-Server hat keine oeffentliche IP. tinyproxy wird zuerst installiert,
+# damit die DB moeglichst frueh ihre Pakete ueber den Web-Server laden kann.
+# Zugriff nur aus dem internen Subnetz (zusaetzlich UFW und Security Group).
+if [ -n "${WEB_IP:-}" ]; then
+  apt_install tinyproxy
+  echo "Allow ${WEB_CIDR}" >> /etc/tinyproxy/tinyproxy.conf
+  systemctl enable tinyproxy
+  systemctl restart tinyproxy
+  say "[web] tinyproxy laeuft auf Port 8888 (erlaubt: ${WEB_CIDR})"
+fi
+
 apt_install apache2 libapache2-mod-php \
   php php-cli php-mysql php-gd php-curl php-mbstring php-intl php-gmp \
   php-bcmath php-xml php-zip php-imagick php-apcu \
@@ -106,6 +118,9 @@ ufw default allow outgoing
 ufw allow 22/tcp
 ufw allow 80/tcp
 ufw allow 443/tcp
+if [ -n "${WEB_IP:-}" ]; then
+  ufw allow from "${WEB_CIDR}" to any port 8888 proto tcp
+fi
 ufw --force enable
 
 # --- Verbindung zur Datenbank testen (max. 10 Min warten) ---------------------

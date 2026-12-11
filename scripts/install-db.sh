@@ -30,6 +30,30 @@ apt_install() {
 
 say "[db] Start $(date -Is)"
 
+# --- apt-Proxy -----------------------------------------------------------------
+# Der DB-Server hat keine oeffentliche IP und damit keinen direkten Internetzugang.
+# Ist WEB_IP gesetzt, laufen die Paket-Downloads ueber tinyproxy auf dem Web-Server.
+if [ -n "${WEB_IP:-}" ]; then
+  cat > /etc/apt/apt.conf.d/90nextcloud-proxy <<EOF
+Acquire::http::Proxy "http://${WEB_IP}:8888/";
+Acquire::https::Proxy "http://${WEB_IP}:8888/";
+EOF
+  say "[db] apt nutzt Proxy ${WEB_IP}:8888, warte bis er erreichbar ist ..."
+  PROXY_OK="NEIN"
+  for i in $(seq 1 60); do
+    if timeout 3 bash -c "exec 3<>/dev/tcp/${WEB_IP}/8888" 2>/dev/null; then
+      PROXY_OK="JA"
+      break
+    fi
+    say "[db] Proxy noch nicht erreichbar (Versuch ${i}/60) ..."
+    sleep 10
+  done
+  if [ "$PROXY_OK" != "JA" ]; then
+    say "[db] FEHLER: Proxy ${WEB_IP}:8888 nach 10 Minuten nicht erreichbar"
+    exit 1
+  fi
+fi
+
 apt_install mariadb-server ufw
 
 # Interne IP dieses Servers (Interface, ueber das der Default-Route laeuft)
