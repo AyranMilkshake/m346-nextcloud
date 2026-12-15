@@ -68,6 +68,7 @@ character-set-server = utf8mb4
 collation-server = utf8mb4_general_ci
 transaction_isolation = READ-COMMITTED
 binlog_format = ROW
+innodb_log_file_size = 256M
 skip-name-resolve
 EOF
 
