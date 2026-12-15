@@ -37,7 +37,7 @@ Das Skript legt Security Groups an, startet DB- und Web-Server mit Cloud-Init, w
 # 3. Web-Server starten, User-Data = rendered/web.user-data.yaml
 ```
 
-Nach ca. 3-5 Minuten zeigt die Konsole des Web-Servers (und `/etc/motd` nach dem Login) die URL sowie die Datenbank-Angaben für den Nextcloud-Installationsassistenten:
+Nach ca. 3-5 Minuten zeigt die Konsole des Web-Servers die URL sowie die Datenbank-Angaben für den Nextcloud-Installationsassistenten (zusätzlich in `/root/nextcloud-install-info.txt`, nur für root lesbar). `/etc/motd` zeigt nach dem Login nur URL und Status, ohne Passwort:
 
 ```
 URL (oeffentlich) : http://<öffentliche IP>/
