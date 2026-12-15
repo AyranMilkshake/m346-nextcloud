@@ -31,8 +31,8 @@ Die Tabelle oben ist die Planung vom Projektstart. So wurde die Arbeit **tatsäc
 | Testlauf 2: T1, T2, T4, T5, T7, T8 / T3, T6 | Samiullah Safi / Ayan Basalamah | gegenseitig | – |
 | `destroy-aws.sh`: gegenseitige SG-Regeln entfernen | Samiullah Safi (Code), Ayan Basalamah (Nachtest in AWS) | Ayan Basalamah | #10 |
 | MariaDB `innodb_log_file_size = 256M` | Ayan Basalamah | Samiullah Safi | #11 |
-| Nachtest von `main` in AWS (Deploy, InnoDB, Abbau) | Samiullah Safi | Ayan Basalamah | dieser PR |
-| Testprotokoll Testlauf 2, Inbetriebnahme, Projektorganisation | Samiullah Safi | Ayan Basalamah | dieser PR |
+| Nachtest von `main` in AWS (Deploy, InnoDB, Abbau) | Samiullah Safi | Ayan Basalamah | #12 |
+| Testprotokoll Testlauf 2, Inbetriebnahme, Projektorganisation | Samiullah Safi | Ayan Basalamah | #12 |
 
 ## 4.2 Zeitplan
 
