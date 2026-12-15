@@ -105,22 +105,26 @@ PY
 )
   "$DIR/render.sh" "$SUBNET_CIDR" "$DB_IP" "$WEB_IP" >/dev/null
   if ! DB_ID=$(launch db "$DB_TYPE" "$SG_DB" "$OUT/db.user-data.yaml" \
-      --private-ip-address "$DB_IP" --no-associate-public-ip-address 2>/dev/null); then
-    log "IP $DB_IP nicht verfuegbar, neuer Versuch ..."
+      --private-ip-address "$DB_IP" --no-associate-public-ip-address 2>"$OUT/launch-error.log"); then
+    log "DB-Start mit IP $DB_IP fehlgeschlagen: $(tail -n 1 "$OUT/launch-error.log")"
+    log "Neuer Versuch ..."
     DB_ID=""
     continue
   fi
   if WEB_ID=$(launch web "$WEB_TYPE" "$SG_WEB" "$OUT/web.user-data.yaml" \
-      --private-ip-address "$WEB_IP" --associate-public-ip-address 2>/dev/null); then
+      --private-ip-address "$WEB_IP" --associate-public-ip-address 2>"$OUT/launch-error.log"); then
     break
   fi
-  log "IP $WEB_IP nicht verfuegbar, DB-Server wird entfernt, neuer Versuch ..."
+  log "Web-Start mit IP $WEB_IP fehlgeschlagen: $(tail -n 1 "$OUT/launch-error.log")"
+  log "DB-Server wird entfernt, neuer Versuch ..."
   aws ec2 terminate-instances --instance-ids "$DB_ID" >/dev/null
   DB_ID=""
   WEB_ID=""
 done
 if [ -z "$DB_ID" ] || [ -z "$WEB_ID" ]; then
-  echo "Server konnten nicht gestartet werden." >&2; exit 1
+  echo "Server konnten nicht gestartet werden. Letzter AWS-Fehler:" >&2
+  cat "$OUT/launch-error.log" >&2
+  exit 1
 fi
 log "DB-Server  $DB_ID (interne IP $DB_IP, keine oeffentliche IP)"
 log "Web-Server $WEB_ID (interne IP $WEB_IP)"
