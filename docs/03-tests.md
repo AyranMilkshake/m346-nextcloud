@@ -53,7 +53,7 @@
 - **Erwartet:** Timeout / filtered / refused.
 - **Ergebnis:** OK. Ausgabe `3306 ZU (gut)`. Hinweis: Der DB-Server hatte in diesem Testlauf noch eine öffentliche IP (`32.200.98.225`), der Port war aber durch die Security Group gesperrt.
 - **Screenshot:** ![T3](img/t3-db-extern.png)
-- **Fazit / Massnahmen:** Der Port 3306 ist von aussen gesperrt, die Security Group wirkt. Die Lehrperson verlangt aber, dass der DB-Server nur eine private IP hat. Massnahme: Deploy so anpassen, dass die DB keine öffentliche IP bekommt und ihre Pakete über einen Proxy auf dem Web-Server lädt (PR #4 und `fix/db-private-ip`), danach T3 wiederholen.
+- **Fazit / Massnahmen:** Der Port 3306 ist von aussen gesperrt, die Security Group wirkt. Die Lehrperson verlangt aber, dass der DB-Server nur eine private IP hat. Massnahme: Deploy so anpassen, dass die DB keine öffentliche IP bekommt und ihre Pakete über einen Proxy auf dem Web-Server lädt (PR #4 und PR #6, `fix/db-private-ip`), danach T3 wiederholen.
 
 ## T4 Verbindung Web zu DB
 
@@ -85,11 +85,11 @@
 
 - **Vorgehen:** Admin-Konto anlegen, DB-Angaben aus der Konsole eintragen, Installation starten.
 - **Erwartet:** Installation erfolgreich, Nextcloud-Startseite wird angezeigt.
-- **Ergebnis:** OK. Admin-Konto `admin`, Datenverzeichnis `/var/nextcloud-data`, DB `nextcloud` auf `172.31.0.128:3306`. Nach «Install» und «Skip» bei den empfohlenen Apps erscheint das Dashboard. Die Verwaltungsübersicht zeigt Warnungen: kein HTTPS, PHP 8.3 ist ab Nextcloud 35 veraltet, Maintenance-Window nicht gesetzt.
+- **Ergebnis:** OK. Admin-Konto `admin`. Das Datenverzeichnis haben wir im Assistenten vom Standardwert `/var/www/nextcloud/data` auf `/var/nextcloud-data` geändert (ausserhalb des Webroots, so wie es die Konsole ausgibt). DB `nextcloud` auf `172.31.0.128:3306`. Nach «Install» und «Skip» bei den empfohlenen Apps erscheint das Dashboard. Die Verwaltungsübersicht zeigt Warnungen: kein HTTPS, PHP 8.3 ist ab Nextcloud 35 veraltet, Maintenance-Window nicht gesetzt, Mimetype-Migrationen verfügbar, fehlende HTTP-Header (`Strict-Transport-Security`) und «Database configuration: 1 database check is failing».
 - **Screenshot:**
   ![T7](img/t7-installation.png)
   ![T7 Warnungen](img/t7-warnungen.png)
-- **Fazit / Massnahmen:** Die Installation funktioniert mit den ausgegebenen DB-Angaben. Für einen echten Betrieb müssten noch HTTPS (z. B. mit Let's Encrypt) und eine neuere PHP-Version eingerichtet werden. Für das Schulprojekt ist das nicht verlangt.
+- **Fazit / Massnahmen:** Die Installation funktioniert mit den ausgegebenen DB-Angaben. Für einen echten Betrieb müssten noch HTTPS (z. B. mit Let's Encrypt) und eine neuere PHP-Version eingerichtet werden. Die Warnung «1 database check is failing» schauen wir beim Testlauf 2 mit «Show the findings» genauer an und dokumentieren die Ursache. Die Installation und der Betrieb sind davon nicht betroffen. Für das Schulprojekt ist HTTPS nicht verlangt.
 
 ## T8 Login und Upload
 
