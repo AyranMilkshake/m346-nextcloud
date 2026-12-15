@@ -39,7 +39,7 @@ Format: `<typ>(<bereich>): <kurze Beschreibung im Präsens>`
 | `refactor` | Umbau ohne Verhaltensänderung |
 | `chore` | Sonstiges (z. B. `.gitignore`) |
 
-Bereiche: `db`, `web`, `render`, `aws`, `ci`, `readme`, `docs`, `tests`.
+Bereiche: `db`, `web`, `render`, `aws`, `deploy`, `destroy`, `ci`, `readme`, `docs`, `tests`. Betrifft ein Commit zwei Bereiche, werden beide genannt, z. B. `fix(web,db): ...`.
 
 Beispiele:
 

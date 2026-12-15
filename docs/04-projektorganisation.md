@@ -62,13 +62,14 @@ Herr Lux (`oliverlux`) ist als Collaborator im Repository eingetragen und hat di
 
 ![Collaborators](img/collaborators.png)
 
-## 4.4 Probleme und Lösungen (laufend ergänzen)
+## 4.4 Probleme und Lösungen
 
 | Datum | Problem | Lösung | Wer |
 |---|---|---|---|
+| 25.11.2026 | Die ersten Commits auf `main` wurden über die GitHub-Weboberfläche gemacht und haben deren Standardtext («Update …», «Fix formatting …») statt unseres Formats. | Commit-Konvention (5.4) festgelegt, seither alle Commits im Format `art(bereich): beschreibung`. Die alten Commits haben wir nicht umgeschrieben, weil `main` geschützt ist und die History nachvollziehbar bleiben soll. | Ayan Basalamah, Samiullah Safi |
 | 09.12.2026 | Beim AWS-Test brach `install-web.sh` ab: `apt-get install` bekam `404 Not Found` (Pakete `libheif` von security.ubuntu.com). Der Assistent war nicht erreichbar. | Skript manuell neu gestartet (`web 'sudo bash /usr/local/sbin/install-web.sh'`), danach lief alles. Dauerhaft gelöst mit Wiederholung bei `apt-get` in beiden Install-Skripten (PR #3). | Samiullah Safi (Test), Ayan Basalamah (Fix) |
 | 09.12.2026 | Der DB-Server bekam in AWS automatisch eine öffentliche IP. Port 3306 war zwar gesperrt, aber der Auftrag verlangt nur eine interne IP. | Lehrperson am 09.12. gefragt, Antwort am 10.12.: nur private IP. Lösung: DB ohne öffentliche IP, Pakete über tinyproxy auf dem Web-Server (PR #4), Anpassung im Deploy-Skript (PR #6, `fix/db-private-ip`). | Samiullah Safi, Ayan Basalamah |
 | 09.12.2026 | Die CloudShell wurde nach längerer Pause neu gestartet, die Abkürzungen `web` und `db` waren weg. | Mit `cd m346-nextcloud` und dem Block aus der Testanleitung wieder eingerichtet. | Samiullah Safi |
 | 15.12.2026 | Approvals wurden ungültig («merge-base changed after approval» bzw. Branch hinter `main`), weil `main` sich während offener PRs geändert hat (PR #4, #6, #8). | `main` per Merge in den Feature-Branch geholt (`git merge origin/main --no-edit`, kein Rebase), danach neu reviewt und gemergt. Ablauf dokumentiert in 5.1 und 5.6. | Ayan Basalamah, Samiullah Safi |
-| 15.12.2026 | Testlauf 2, T7: Nextcloud meldet «1 database check is failing». Ursache: `innodb_log_file_size` 96 MB statt mind. 128 MB. | Ursache mit «Show the findings» bestimmt, nur Performance. Fix: `innodb_log_file_size = 256M` in `install-db.sh` (eigener PR). | Samiullah Safi (Test), Ayan Basalamah (Fix) |
-| 15.12.2026 | Testlauf 2, Abbau: `destroy-aws.sh` brach mit `DependencyViolation` ab, weil sich Web-SG (8888 von DB) und DB-SG (3306/22 von Web) seit PR #6 gegenseitig referenzieren. | Regel 8888 von Hand mit `revoke-security-group-ingress` entfernt, danach Abbau OK. Dauerhaft: `destroy-aws.sh` entfernt zuerst alle SG-Verweise (PR #10). | Samiullah Safi |
+| 15.12.2026 | Testlauf 2, T7: Nextcloud meldet «1 database check is failing». Ursache: `innodb_log_file_size` 96 MB statt mind. 128 MB. | Ursache mit «Show the findings» bestimmt, nur Performance. Fix: `innodb_log_file_size = 256M` in `install-db.sh` (PR #11). | Samiullah Safi (Test), Ayan Basalamah (Fix) |
+| 15.12.2026 | Testlauf 2, Abbau: `destroy-aws.sh` brach mit `DependencyViolation` ab, weil sich Web-SG (8888 von DB) und DB-SG (3306/22 von Web) seit PR #6 gegenseitig referenzieren. | Regel 8888 von Hand mit `revoke-security-group-ingress` entfernt, danach Abbau OK. Dauerhaft: `destroy-aws.sh` entfernt zuerst alle SG-Verweise (PR #10). | Samiullah Safi (Fix), Ayan Basalamah (Nachtest) |
