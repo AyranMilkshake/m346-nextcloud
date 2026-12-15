@@ -42,7 +42,7 @@ flowchart LR
 2. Beim ersten Boot schreibt Cloud-Init die Dateien und startet das Skript per `runcmd`.
 3. **DB-Server:** MariaDB installieren, an interne IP binden, Datenbank und Benutzer anlegen, Root-Passwort setzen, Firewall aktivieren.
 4. **Web-Server:** Apache und PHP-Module installieren, Archiv laden und prüfen, VirtualHost und PHP konfigurieren, Firewall aktivieren, auf die DB warten und die Verbindung testen.
-5. Der Web-Server gibt URL, IP und DB-Angaben in der Konsole aus, in `/etc/motd` und in `/root/nextcloud-install-info.txt`.
+5. Der Web-Server gibt URL, IP und DB-Angaben in der Konsole und in `/root/nextcloud-install-info.txt` (nur root) aus. `/etc/motd` zeigt nur URL und Status, ohne DB-Passwort.
 
 ## 1.4 Sicherheit
 
