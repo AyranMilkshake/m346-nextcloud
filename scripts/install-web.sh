@@ -171,6 +171,20 @@ EOF
 
 echo "$SUMMARY" > "$INFO"
 chmod 600 "$INFO"
-echo "$SUMMARY" > /etc/motd
+
+# /etc/motd ist fuer alle Benutzer lesbar: dort nur URL und Status, kein Passwort.
+cat > /etc/motd <<EOF
+==============================================
+ Nextcloud ist bereit - Installationsassistent
+==============================================
+ URL (oeffentlich) : http://${PUBLIC_IP}/
+ Interne IP        : ${LOCAL_IP}
+ Assistent erreichbar: ${WIZARD_OK}
+ DB-Verbindung OK  : ${DB_OK}
+
+ DB-Angaben (nur root): sudo cat ${INFO}
+==============================================
+EOF
+
 say "$SUMMARY"
 say "[web] Fertig $(date -Is)"
