@@ -31,6 +31,7 @@ Die Tabelle oben ist die Planung vom Projektstart. So wurde die Arbeit **tatsäc
 | Testlauf 2: T1, T2, T4, T5, T7, T8 / T3, T6 | Samiullah Safi / Ayan Basalamah | gegenseitig | – |
 | `destroy-aws.sh`: gegenseitige SG-Regeln entfernen | Samiullah Safi (Code), Ayan Basalamah (Nachtest in AWS) | Ayan Basalamah | #10 |
 | MariaDB `innodb_log_file_size = 256M` | Ayan Basalamah | Samiullah Safi | #11 |
+| Nachtest von `main` in AWS (Deploy, InnoDB, Abbau) | Samiullah Safi | Ayan Basalamah | dieser PR |
 | Testprotokoll Testlauf 2, Inbetriebnahme, Projektorganisation | Samiullah Safi | Ayan Basalamah | dieser PR |
 
 ## 4.2 Zeitplan
@@ -48,7 +49,7 @@ Tatsächlicher Ablauf:
 | 25.11.2026 | Gruppe gebildet, Repository angelegt, Lehrperson eingeladen, Projektgerüst (Skripte, Doku, GitHub Action), AWS-Deploy-Skripte (PR #1 erstellt), Projektorganisation (PR #2) |
 | 09.12.2026 | PR #1 reviewt und gemergt, Testlauf 1 in AWS (T1–T8), Probleme gefunden (apt-404, öffentliche DB-IP), Frage an die Lehrperson |
 | 10.–11.12.2026 | Antwort der Lehrperson (DB nur private IP), Fixes `apt`-Wiederholung (PR #3) und tinyproxy (PR #4) |
-| 15.12.2026 | Testprotokoll (PR #5), private DB-IP (PR #6), motd (PR #7), Git-Workflow-Doku (PR #8), Doku-Korrekturen (PR #9), Testlauf 2, destroy-Fix (PR #10) mit Nachtest, InnoDB (PR #11), Doku für Testlauf 2, Abschluss |
+| 15.12.2026 | Testprotokoll (PR #5), private DB-IP (PR #6), motd (PR #7), Git-Workflow-Doku (PR #8), Doku-Korrekturen (PR #9), Testlauf 2, destroy-Fix (PR #10) mit Nachtest, InnoDB (PR #11), Nachtest von `main` in AWS, Doku für Testlauf 2, Prüfung vor der Abgabe |
 
 ## 4.3 Kommunikation mit der Lehrperson
 

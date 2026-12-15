@@ -1,6 +1,6 @@
 # 3. Testprotokoll
 
-> Dieses Protokoll enthält zwei Testläufe im AWS Academy Learner Lab: [3.1 Testlauf 1](#31-testlauf-1-09122026) und [3.2 Testlauf 2](#32-testlauf-2-15122026-nach-den-korrekturen) nach den Korrekturen. Passwörter sind auf allen Screenshots geschwärzt. Die Server wurden nach jedem Test mit `scripts/destroy-aws.sh` gelöscht.
+> Dieses Protokoll enthält zwei Testläufe im AWS Academy Learner Lab: [3.1 Testlauf 1](#31-testlauf-1-09122026) und [3.2 Testlauf 2](#32-testlauf-2-15122026-nach-den-korrekturen) nach den Korrekturen sowie einen [3.3 Nachtest](#33-nachtest-von-main-nach-pr-10-und-pr-11-15122026) des finalen Stands von `main`. Passwörter sind auf allen Screenshots geschwärzt. Die Server wurden nach jedem Test mit `scripts/destroy-aws.sh` gelöscht.
 
 ## 3.1 Testlauf 1 (09.12.2026)
 
@@ -233,3 +233,28 @@ Sieben von acht Tests waren beim ersten Durchlauf erfolgreich: Assistent, Datenb
 ### Gesamtfazit Testlauf 2
 
 Alle acht Testfälle sind OK. Die beiden Probleme aus Testlauf 1 sind behoben: Die Installation läuft ohne manuellen Eingriff durch (T1), und der DB-Server hat nur noch eine private IP (T3), so wie es die Lehrperson verlangt. Zusätzlich ist das DB-Passwort nicht mehr in `/etc/motd` lesbar (T5). Der Deploy hat auf zwei verschiedenen Learner-Lab-Konten funktioniert. Neu gefunden haben wir zwei Punkte: die Warnung zur `innodb_log_file_size` (nur Performance, Fix in `install-db.sh`, PR #11) und einen Fehler beim Abbau, weil sich die Security Groups gegenseitig referenzieren (Fix in `destroy-aws.sh`, PR #10, von Ayan in AWS nachgetestet). Daraus haben wir gelernt, dass auch das Aufräumen ein eigener Testfall sein muss.
+
+## 3.3 Nachtest von main nach PR #10 und PR #11 (15.12.2026)
+
+> Die Fixes aus Testlauf 2 (PR #10 `destroy-aws.sh`, PR #11 `innodb_log_file_size`) wurden mit dem finalen Stand von `main` in einer frischen AWS-Umgebung geprüft.
+
+| Angabe | Wert |
+|---|---|
+| Testzeitpunkt | 15.12.2026, 20:56–21:14 |
+| Testperson | Samiullah Safi |
+| Cloud / Region | AWS us-east-1 (Learner Lab), 2 × t3.small, Ubuntu 24.04 LTS |
+| Repository-Stand (Commit) | `375a41f` (main, alle PRs #1–#11 gemergt) |
+
+| Schritt | Zeit | Erwartet | Ergebnis |
+|---|---|---|---|
+| Deploy mit `KEY_NAME=vockey ./scripts/deploy-aws.sh` | 20:57–21:00 | Assistent erreichbar, DB ohne öffentliche IP | OK: `Assistent erreichbar: JA`, DB-Server `172.31.0.68, keine oeffentliche IP`, Abkürzungs-Block zeigt `DB oeffentlich: None` |
+| DB-Server: `cloud-init status` und `sudo mariadb -e "SELECT @@innodb_log_file_size;"` | 21:09 | `status: done`, Wert 256 MB | OK: `status: done`, `268435456` (= 256 MB, vorher 100'663'296 = 96 MB) |
+| Abbau mit `./scripts/destroy-aws.sh` | 21:13 | Keine `DependencyViolation`, Meldung «Fertig» | OK: 2 SG-Verweise in der DB-SG und 1 in der Web-SG entfernt, beide Security Groups gelöscht, «Fertig» |
+
+**Screenshots:**
+
+![Nachtest Deploy](img/nachtest-deploy.png)
+![Nachtest InnoDB](img/nachtest-innodb.png)
+![Nachtest Abbau](img/nachtest-destroy.png)
+
+**Fazit / Massnahmen:** Der finale Stand von `main` lässt sich mit einem Befehl bereitstellen und wieder vollständig abbauen. Die Warnung zur `innodb_log_file_size` aus T7 ist behoben, und der Abbau funktioniert jetzt ohne manuellen Eingriff. Keine weitere Massnahme nötig.

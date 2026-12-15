@@ -97,9 +97,11 @@ git push                          # kein Force-Push nötig
 
 ## 5.7 Checkliste vor Abgabe
 
-- [ ] Lehrperson hat Zugriff aufs Repository
-- [ ] Alle Pull Requests gemergt, `main` ist lauffähig
-- [ ] Alle Gruppenmitglieder haben Commits in der History
-- [ ] `rendered/` und Passwörter sind **nicht** im Repository (`git log -p | grep -i pass` prüfen)
-- [ ] Testprotokoll ausgefüllt, Screenshots eingebunden und Links funktionieren
-- [ ] README-Quickstart auf frischer Umgebung getestet
+Geprüft am 15.12.2026 (Abgabe: 16.12.2026, 23:59):
+
+- [x] Lehrperson hat Zugriff aufs Repository (`oliverlux`, Einladung angenommen, siehe 4.3)
+- [x] Alle Pull Requests gemergt, `main` ist lauffähig (Nachtest 3.3 mit `375a41f`)
+- [x] Alle Gruppenmitglieder haben Commits in der History
+- [x] `rendered/` und Passwörter sind **nicht** im Repository (`git log -p | grep -i pass` geprüft)
+- [x] Testprotokoll ausgefüllt, Screenshots eingebunden und Links funktionieren
+- [x] README-Quickstart auf frischer Umgebung getestet (Nachtest 3.3)
