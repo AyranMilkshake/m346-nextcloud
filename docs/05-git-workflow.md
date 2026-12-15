@@ -6,7 +6,7 @@
 - `main` ist geschützt: keine direkten Pushes, Änderungen nur über **Pull Requests**.
 - Jede Änderung entsteht in einem eigenen Branch.
 - Jeder Pull Request wird von **einer anderen Person** geprüft und freigegeben, bevor gemergt wird.
-- Merge-Konflikte löst die Person, die den Branch ändert (`git pull --rebase origin main` bzw. Merge und manuelles Auflösen).
+- Ist `main` weitergelaufen oder gibt es Merge-Konflikte, holt die Person, die den Branch ändert, `main` per **Merge** in ihren Branch (kein Rebase, kein Force-Push), damit die History nachvollziehbar bleibt (siehe [5.6](#56-beispiel-pr-4-approval-verworfen-nach-änderung-von-main)).
 - Die Lehrperson ist als Mitglied/Collaborator eingeladen.
 
 ## 5.2 Ablauf
@@ -63,7 +63,39 @@ Bei jedem Push und Pull Request läuft die GitHub Action [`check.yml`](../.githu
 
 Ein Pull Request wird erst gemergt, wenn die Prüfung grün ist.
 
-## 5.6 Checkliste vor Abgabe
+## 5.6 Beispiel: PR #4, Approval verworfen nach Änderung von `main`
+
+**Branch-Schutz auf `main`** (Settings → Branches):
+
+| Einstellung | Wirkung |
+|---|---|
+| Require a pull request before merging | Kein direkter Push auf `main` |
+| Require approvals: 1 | Eine andere Person muss den PR freigeben |
+| Dismiss stale pull request approvals when new commits are pushed | Approval verfällt, wenn sich der PR danach ändert |
+| Do not allow bypassing the above settings | Gilt auch für den Repository-Owner |
+
+**Was passiert ist:**
+
+| Schritt | Commit / PR | Ergebnis |
+|---|---|---|
+| 1. Branch `feat/db-apt-proxy` erstellt, PR #4 geöffnet | `75990ba` | Branch basiert auf `fix/apt-retry`, noch vor dem Merge von PR #3 |
+| 2. PR #3 (`fix/apt-retry`) in `main` gemergt | `955dd21` | `main` hat einen neuen Merge-Commit |
+| 3. Approval von PR #4 | – | GitHub verwirft es: «The merge-base changed after approval». Ein zweites Approval wird nicht gezählt, Merge bleibt gesperrt |
+| 4. `main` in den Feature-Branch gemergt | `7817cfe` | Branch ist aktuell, keine Konflikte |
+| 5. Neues Approval, PR #4 gemergt | `95ee9b7` | Änderung ist in `main` |
+
+**Lösung (Schritt 4):**
+
+```bash
+git switch feat/db-apt-proxy
+git fetch origin
+git merge origin/main --no-edit   # Merge-Commit statt Rebase
+git push                          # kein Force-Push nötig
+```
+
+**Erkenntnis:** Der Branch-Schutz verhindert, dass ein Stand gemergt wird, den niemand mit dem aktuellen `main` geprüft hat. Wird `main` während eines offenen PRs geändert, muss der Feature-Branch zuerst aktualisiert und danach erneut reviewt werden. Wir verwenden dafür einen Merge statt Rebase, damit keine bestehenden Commits umgeschrieben werden.
+
+## 5.7 Checkliste vor Abgabe
 
 - [ ] Lehrperson hat Zugriff aufs Repository
 - [ ] Alle Pull Requests gemergt, `main` ist lauffähig
