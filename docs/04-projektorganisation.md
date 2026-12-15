@@ -25,8 +25,14 @@ Zur Verfügung stehen 3 × 2 Lektionen im Unterricht.
 
 Bei Blockaden (z. B. Cloud-Zugang, Netzwerkprobleme) wird die Lehrperson **am gleichen Tag** informiert und nicht erst am Ende der Lektionsreihe.
 
+| Datum | Thema | Ergebnis |
+|---|---|---|
+| 09.12.2026 | Frage an Herrn Lux: Darf der DB-Server für die Installation eine öffentliche IP haben, wenn Port 3306 gesperrt ist? | Antwort 11.12.2026: Der DB-Server soll nur eine private IP haben. |
+
 ## 4.4 Probleme und Lösungen (laufend ergänzen)
 
 | Datum | Problem | Lösung | Wer |
 |---|---|---|---|
-| `[...]` | `[...]` | `[...]` | `[...]` |
+| 09.12.2026 | Beim AWS-Test brach `install-web.sh` ab: `apt-get install` bekam `404 Not Found` (Pakete `libheif` von security.ubuntu.com). Der Assistent war nicht erreichbar. | Skript manuell neu gestartet (`web 'sudo bash /usr/local/sbin/install-web.sh'`), danach lief alles. Dauerhaft gelöst mit Wiederholung bei `apt-get` in beiden Install-Skripten (PR #3). | Samiullah Safi (Test), Ayan Basalamah (Fix) |
+| 09.12.2026 | Der DB-Server bekam in AWS automatisch eine öffentliche IP. Port 3306 war zwar gesperrt, aber der Auftrag verlangt nur eine interne IP. | Lehrperson am 09.12. gefragt, Antwort am 11.12.: nur private IP. Lösung: DB ohne öffentliche IP, Pakete über tinyproxy auf dem Web-Server (PR #4), Anpassung im Deploy-Skript (`fix/db-private-ip`). | Samiullah Safi, Ayan Basalamah |
+| 09.12.2026 | Die CloudShell wurde nach längerer Pause neu gestartet, die Abkürzungen `web` und `db` waren weg. | Mit `cd m346-nextcloud` und dem Block aus der Testanleitung wieder eingerichtet. | Samiullah Safi |
