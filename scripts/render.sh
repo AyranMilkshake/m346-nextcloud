@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # render.sh - erzeugt die fertigen Cloud-Init-Dateien (user-data) fuer DB- und Web-Server.
 #
-# Aufruf:   ./scripts/render.sh <WEB_SUBNETZ_CIDR> <DB_INTERNE_IP>
-# Beispiel: ./scripts/render.sh 10.0.1.0/24 10.0.1.10
+# Aufruf:   ./scripts/render.sh <WEB_SUBNETZ_CIDR> <DB_INTERNE_IP> [WEB_INTERNE_IP]
+# Beispiel: ./scripts/render.sh 172.31.0.0/20 172.31.0.50 172.31.0.60
+# Mit WEB_INTERNE_IP laeuft apt auf dem DB-Server ueber tinyproxy auf dem Web-Server
+# (der DB-Server braucht dann keine oeffentliche IP).
 #
 # Ergebnis (Ordner rendered/, steht in .gitignore, enthaelt Passwoerter!):
 #   rendered/db.user-data.yaml    -> beim Erstellen des DB-Servers als User-Data einfuegen
@@ -10,20 +12,23 @@
 #   rendered/secrets.env          -> generierte Passwoerter
 set -euo pipefail
 
-if [ $# -ne 2 ]; then
-  echo "Aufruf: $0 <WEB_SUBNETZ_CIDR> <DB_INTERNE_IP>" >&2
-  echo "Beispiel: $0 10.0.1.0/24 10.0.1.10" >&2
+if [ $# -lt 2 ] || [ $# -gt 3 ]; then
+  echo "Aufruf: $0 <WEB_SUBNETZ_CIDR> <DB_INTERNE_IP> [WEB_INTERNE_IP]" >&2
+  echo "Beispiel: $0 172.31.0.0/20 172.31.0.50 172.31.0.60" >&2
   exit 1
 fi
 
 WEB_CIDR="$1"
 DB_HOST="$2"
+WEB_IP="${3:-}"
 
 # Eingaben pruefen und CIDR in MariaDB-Schreibweise (10.0.1.0/255.255.255.0) umwandeln
-WEB_HOST_MASK=$(python3 -I - "$WEB_CIDR" "$DB_HOST" <<'PY'
+WEB_HOST_MASK=$(python3 -I - "$WEB_CIDR" "$DB_HOST" "$WEB_IP" <<'PY'
 import ipaddress, sys
 net = ipaddress.ip_network(sys.argv[1], strict=False)
 ipaddress.ip_address(sys.argv[2])
+if sys.argv[3]:
+    ipaddress.ip_address(sys.argv[3])
 print(net.with_netmask)
 PY
 )
@@ -46,6 +51,11 @@ DB_ROOT_PASS=${DB_ROOT_PASS}
 DB_HOST=${DB_HOST}
 WEB_CIDR=${WEB_CIDR}
 WEB_HOST_MASK=${WEB_HOST_MASK}"
+# WEB_IP nur eintragen, wenn angegeben (sonst bleibt der apt-Proxy aus)
+if [ -n "$WEB_IP" ]; then
+  ENV_CONTENT="${ENV_CONTENT}
+WEB_IP=${WEB_IP}"
+fi
 
 indent() { sed 's/^/      /'; }
 

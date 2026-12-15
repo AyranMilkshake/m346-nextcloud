@@ -66,6 +66,8 @@ for p in 22 80 443; do
 done
 allow --group-id "$SG_DB" --protocol tcp --port 3306 --source-group "$SG_WEB"
 allow --group-id "$SG_DB" --protocol tcp --port 22 --source-group "$SG_WEB"
+# apt-Proxy (tinyproxy) auf dem Web-Server: Port 8888 nur fuer den DB-Server
+allow --group-id "$SG_WEB" --protocol tcp --port 8888 --source-group "$SG_DB"
 log "Security Groups: web=$SG_WEB db=$SG_DB"
 
 # --- Image: aktuelles Ubuntu 24.04 LTS von Canonical ---------------------------
@@ -87,30 +89,45 @@ launch() {  # launch <rolle> <typ> <sg> <user-data> [weitere Argumente]
     --query 'Instances[0].InstanceId' --output text
 }
 
-# --- DB-Server mit fester privater IP starten ---------------------------------
-# Freie IP im Subnetz zufaellig waehlen; falls belegt, neuer Versuch.
+# --- DB- und Web-Server mit festen privaten IPs starten -----------------------
+# Der DB-Server bekommt KEINE oeffentliche IP (Vorgabe Lehrperson, A4).
+# Pakete laedt er ueber tinyproxy auf dem Web-Server (WEB_IP:8888).
+# Zwei verschiedene freie IPs im Subnetz zufaellig waehlen; falls belegt, neuer Versuch.
 DB_ID=""
+WEB_ID=""
 for _ in 1 2 3 4 5; do
-  DB_IP=$(python3 -I - "$SUBNET_CIDR" <<'PY'
+  read -r DB_IP WEB_IP < <(python3 -I - "$SUBNET_CIDR" <<'PY'
 import ipaddress, random, sys
 net = ipaddress.ip_network(sys.argv[1])
-print(net[random.randint(20, min(250, net.num_addresses - 2))])
+a, b = random.sample(range(20, min(250, net.num_addresses - 2) + 1), 2)
+print(net[a], net[b])
 PY
 )
-  "$DIR/render.sh" "$SUBNET_CIDR" "$DB_IP" >/dev/null
-  if DB_ID=$(launch db "$DB_TYPE" "$SG_DB" "$OUT/db.user-data.yaml" \
-      --private-ip-address "$DB_IP" 2>/dev/null); then
+  "$DIR/render.sh" "$SUBNET_CIDR" "$DB_IP" "$WEB_IP" >/dev/null
+  if ! DB_ID=$(launch db "$DB_TYPE" "$SG_DB" "$OUT/db.user-data.yaml" \
+      --private-ip-address "$DB_IP" --no-associate-public-ip-address 2>"$OUT/launch-error.log"); then
+    log "DB-Start mit IP $DB_IP fehlgeschlagen: $(tail -n 1 "$OUT/launch-error.log")"
+    log "Neuer Versuch ..."
+    DB_ID=""
+    continue
+  fi
+  if WEB_ID=$(launch web "$WEB_TYPE" "$SG_WEB" "$OUT/web.user-data.yaml" \
+      --private-ip-address "$WEB_IP" --associate-public-ip-address 2>"$OUT/launch-error.log"); then
     break
   fi
-  log "IP $DB_IP nicht verfuegbar, neuer Versuch ..."
+  log "Web-Start mit IP $WEB_IP fehlgeschlagen: $(tail -n 1 "$OUT/launch-error.log")"
+  log "DB-Server wird entfernt, neuer Versuch ..."
+  aws ec2 terminate-instances --instance-ids "$DB_ID" >/dev/null
   DB_ID=""
+  WEB_ID=""
 done
-[ -z "$DB_ID" ] && { echo "DB-Server konnte nicht gestartet werden." >&2; exit 1; }
-log "DB-Server  $DB_ID (interne IP $DB_IP)"
-
-WEB_ID=$(launch web "$WEB_TYPE" "$SG_WEB" "$OUT/web.user-data.yaml" \
-  --associate-public-ip-address)
-log "Web-Server $WEB_ID"
+if [ -z "$DB_ID" ] || [ -z "$WEB_ID" ]; then
+  echo "Server konnten nicht gestartet werden. Letzter AWS-Fehler:" >&2
+  cat "$OUT/launch-error.log" >&2
+  exit 1
+fi
+log "DB-Server  $DB_ID (interne IP $DB_IP, keine oeffentliche IP)"
+log "Web-Server $WEB_ID (interne IP $WEB_IP)"
 
 aws ec2 wait instance-running --instance-ids "$DB_ID" "$WEB_ID"
 PUBLIC_IP=$(aws ec2 describe-instances --instance-ids "$WEB_ID" \
@@ -135,8 +152,8 @@ cat <<EOF
 ==============================================
  URL                 : http://${PUBLIC_IP}/
  Assistent erreichbar: ${READY}
- Web-Server          : ${WEB_ID}
- DB-Server           : ${DB_ID} (${DB_HOST})
+ Web-Server          : ${WEB_ID} (intern ${WEB_IP})
+ DB-Server           : ${DB_ID} (${DB_HOST}, keine oeffentliche IP)
 
  Angaben fuer den Assistenten:
   Datenverzeichnis   : /var/nextcloud-data
