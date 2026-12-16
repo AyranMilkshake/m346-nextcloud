@@ -50,6 +50,7 @@ Tatsächlicher Ablauf:
 | 09.12.2026 | PR #1 reviewt und gemergt, Testlauf 1 in AWS (T1–T8), Probleme gefunden (apt-404, öffentliche DB-IP), Frage an die Lehrperson |
 | 10.–11.12.2026 | Antwort der Lehrperson (DB nur private IP), Fixes `apt`-Wiederholung (PR #3) und tinyproxy (PR #4) |
 | 15.12.2026 | Testprotokoll (PR #5), private DB-IP (PR #6), motd (PR #7), Git-Workflow-Doku (PR #8), Doku-Korrekturen (PR #9), Testlauf 2, destroy-Fix (PR #10) mit Nachtest, InnoDB (PR #11), Nachtest von `main` in AWS, Doku für Testlauf 2, Prüfung vor der Abgabe |
+| 16.12.2026 | Review und Merge PR #12, Repository in die Organisation GBS-SG übertragen, Branch-Schutz neu angelegt, Zugriff der Lehrperson erneut geprüft (PR #13), Abgabe |
 
 ## 4.3 Kommunikation mit der Lehrperson
 
@@ -63,6 +64,10 @@ Herr Lux (`oliverlux`) ist als Collaborator im Repository eingetragen und hat di
 
 ![Collaborators](img/collaborators.png)
 
+Nach dem Umzug in die Organisation GBS-SG (siehe 4.4) am 16.12.2026 erneut geprüft: `oliverlux` ist weiterhin als Outside Collaborator mit Schreibrechten eingetragen.
+
+![Collaborators nach dem Umzug](img/collaborators-gbs-sg.png)
+
 ## 4.4 Probleme und Lösungen
 
 | Datum | Problem | Lösung | Wer |
@@ -74,3 +79,4 @@ Herr Lux (`oliverlux`) ist als Collaborator im Repository eingetragen und hat di
 | 15.12.2026 | Approvals wurden ungültig («merge-base changed after approval» bzw. Branch hinter `main`), weil `main` sich während offener PRs geändert hat (PR #4, #6, #8). | `main` per Merge in den Feature-Branch geholt (`git merge origin/main --no-edit`, kein Rebase), danach neu reviewt und gemergt. Ablauf dokumentiert in 5.1 und 5.6. | Ayan Basalamah, Samiullah Safi |
 | 15.12.2026 | Testlauf 2, T7: Nextcloud meldet «1 database check is failing». Ursache: `innodb_log_file_size` 96 MB statt mind. 128 MB. | Ursache mit «Show the findings» bestimmt, nur Performance. Fix: `innodb_log_file_size = 256M` in `install-db.sh` (PR #11). | Samiullah Safi (Test), Ayan Basalamah (Fix) |
 | 15.12.2026 | Testlauf 2, Abbau: `destroy-aws.sh` brach mit `DependencyViolation` ab, weil sich Web-SG (8888 von DB) und DB-SG (3306/22 von Web) seit PR #6 gegenseitig referenzieren. | Regel 8888 von Hand mit `revoke-security-group-ingress` entfernt, danach Abbau OK. Dauerhaft: `destroy-aws.sh` entfernt zuerst alle SG-Verweise (PR #10). | Samiullah Safi (Fix), Ayan Basalamah (Nachtest) |
+| 16.12.2026 | Repository kurz auf privat gestellt. GitHub Free setzt den Branch-Schutz bei privaten Repos nicht durch, die Regel für `main` war danach weg. Über den Link in der GitHub-Warnung wurde das Repository in die neue Organisation GBS-SG übertragen. | Repository wieder öffentlich (der Auftrag verlangt nur Zugriff der Lehrperson), Regel für `main` neu angelegt (PR, 1 Approval, Dismiss stale approvals, kein Bypass), Zugriff von `oliverlux` geprüft (4.3). Neue Adresse: https://github.com/GBS-SG/m346-nextcloud, die alte leitet weiter; History, PRs und Reviews sind erhalten. In der Zwischenzeit gab es keinen direkten Push auf `main`. | Ayan Basalamah |
