@@ -81,7 +81,7 @@
 - **Erwartet:** Ohne Passwort Access denied, mit Passwort Erfolg.
 - **Ergebnis:** OK. `mariadb -u root` ergibt `ERROR 1698 (28000): Access denied for user 'root'@'localhost'`. Mit `mariadb -u root -p` und dem Passwort aus `secrets.env` ist der Login möglich, `SELECT VERSION();` zeigt `10.11.14-MariaDB`.
 - **Screenshot:** ![T6](img/t6-root.png)
-- **Fazit / Massnahmen:** Der Root-Zugang ist ohne Passwort gesperrt und funktioniert nur mit dem generierten Passwort. Keine Massnahme nötig.
+- **Fazit / Massnahmen:** Der Root-Zugang ist für normale Benutzer ohne Passwort gesperrt und funktioniert mit dem generierten, zufälligen Passwort (24 Zeichen). Zusätzlich bleibt der Ubuntu-Standard `unix_socket` aktiv: Wer auf dem DB-Server bereits Linux-root ist (`sudo mariadb`), kommt ohne Passwort hinein. Das ist bewusst so (siehe [1.2 Entscheidungen](01-architektur.md#12-entscheidungen)), weil Linux-root den Server ohnehin vollständig kontrolliert. Keine Massnahme nötig.
 
 ### T7 Installationsassistent abschliessen
 

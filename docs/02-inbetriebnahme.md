@@ -6,7 +6,7 @@ Es gibt zwei Wege: **automatisch mit AWS** (empfohlen, Kapitel 2.0) oder **manue
 
 ```bash
 git clone https://github.com/GBS-SG/m346-nextcloud.git && cd m346-nextcloud
-aws configure            # bzw. Learner-Lab-Credentials nach ~/.aws/credentials kopieren
+aws configure            # nur ausserhalb der AWS-CloudShell nötig (bzw. Learner-Lab-Credentials nach ~/.aws/credentials kopieren)
 ./scripts/deploy-aws.sh
 ```
 
