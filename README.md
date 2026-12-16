@@ -19,10 +19,11 @@ Nextcloud (Community Edition, Archiv-Variante, ohne Docker, ohne Web Installer) 
 
 ## Quickstart AWS (1 Befehl)
 
-Voraussetzung: [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) mit gültigen Credentials (z. B. aus dem AWS Academy Learner Lab).
+Voraussetzung: [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) mit gültigen Credentials. Am einfachsten im AWS Academy Learner Lab: Lab starten, «AWS» öffnen, oben die **CloudShell** starten. Dort sind AWS CLI und Credentials bereits vorhanden.
 
 ```bash
-./scripts/deploy-aws.sh
+git clone https://github.com/GBS-SG/m346-nextcloud.git && cd m346-nextcloud
+KEY_NAME=vockey ./scripts/deploy-aws.sh   # KEY_NAME nur für SSH-Zugriff nötig, im Learner Lab "vockey"
 ```
 
 Das Skript legt Security Groups an, startet DB- und Web-Server mit Cloud-Init, wartet bis der Installationsassistent erreichbar ist und gibt URL und Datenbank-Angaben aus. Der DB-Server erhält **keine** öffentliche IP, seine Pakete lädt er über `tinyproxy` auf dem Web-Server (Port 8888). Aufräumen mit `./scripts/destroy-aws.sh`.

@@ -95,6 +95,16 @@ git push                          # kein Force-Push nötig
 
 **Erkenntnis:** Der Branch-Schutz verhindert, dass ein Stand gemergt wird, den niemand mit dem aktuellen `main` geprüft hat. Wird `main` während eines offenen PRs geändert, muss der Feature-Branch zuerst aktualisiert und danach erneut reviewt werden. Wir verwenden dafür einen Merge statt Rebase, damit keine bestehenden Commits umgeschrieben werden.
 
+**Merge-Konflikte:** Echte Konflikte (gleiche Zeilen in beiden Branches geändert) sind im Projekt nicht aufgetreten, weil jede Person in eigenen Dateien bzw. Abschnitten gearbeitet hat und `main` jeweils vor dem Merge in den Branch geholt wurde. Bei einem Konflikt gehen wir so vor:
+
+```bash
+git merge origin/main            # Git meldet CONFLICT in <datei>
+# Datei öffnen, Bereich zwischen <<<<<<< und >>>>>>> bereinigen, Marker entfernen
+git add <datei>
+git commit --no-edit             # Merge abschliessen
+git push                         # danach erneutes Review im PR
+```
+
 ## 5.7 Checkliste vor Abgabe
 
 Geprüft am 15.12.2026 (Abgabe: 16.12.2026, 23:59):

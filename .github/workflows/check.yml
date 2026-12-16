@@ -15,7 +15,7 @@ jobs:
 
       - name: Cloud-Init rendern und validieren
         run: |
-          ./scripts/render.sh 10.0.1.0/24 10.0.1.10
+          ./scripts/render.sh 10.0.1.0/24 10.0.1.10 10.0.1.20   # wie im echten Deploy, inkl. apt-Proxy
           for f in rendered/*.yaml; do
             head -n1 "$f" | grep -qx '#cloud-config'
             python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$f"
