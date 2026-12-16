@@ -107,10 +107,10 @@ git push                         # danach erneutes Review im PR
 
 ## 5.7 Checkliste vor Abgabe
 
-Geprüft am 15.12.2026 (Abgabe: 16.12.2026, 23:59):
+Geprüft am 16.12.2026 (Abgabe: 16.12.2026, 23:59):
 
-- [x] Lehrperson hat Zugriff aufs Repository (`oliverlux`, Einladung angenommen, siehe 4.3)
-- [x] Alle Pull Requests gemergt, `main` ist lauffähig (Nachtest 3.3 mit `375a41f`)
+- [x] Lehrperson hat Zugriff aufs Repository (`oliverlux`, Einladung angenommen, nach dem Umzug nach GBS-SG erneut geprüft, siehe 4.3)
+- [x] Alle Pull Requests gemergt (#1–#15), `main` ist lauffähig (Nachtest 3.3 mit `375a41f`, danach nur noch Dokumentation und CI geändert)
 - [x] Alle Gruppenmitglieder haben Commits in der History
 - [x] `rendered/` und Passwörter sind **nicht** im Repository (`git log -p | grep -i pass` geprüft)
 - [x] Testprotokoll ausgefüllt, Screenshots eingebunden und Links funktionieren

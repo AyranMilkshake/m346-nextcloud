@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    U[Benutzer / Browser] -- HTTP 80 / HTTPS 443 --> W
+    U[Benutzer / Browser] -- HTTP 80 --> W
     subgraph Cloud["AWS Default-VPC, Subnetz z. B. 172.31.0.0/20"]
         W["Web-Server<br/>Apache + PHP + Nextcloud<br/>öffentliche IP"]
         D["DB-Server<br/>MariaDB<br/>nur private IP"]
@@ -17,7 +17,7 @@ flowchart LR
 
 | Komponente | Server | Zugriff |
 |---|---|---|
-| Apache 2.4 + PHP + Nextcloud-Archiv | Web-Server | öffentlich Port 80/443, SSH 22; Port 8888 (tinyproxy) nur vom DB-Server |
+| Apache 2.4 + PHP + Nextcloud-Archiv | Web-Server | öffentlich Port 80 (443 offen für späteres HTTPS, siehe 1.4), SSH 22; Port 8888 (tinyproxy) nur vom DB-Server |
 | MariaDB | DB-Server | keine öffentliche IP; Port 3306 und SSH 22 nur vom Web-Server |
 
 ## 1.2 Entscheidungen
@@ -35,7 +35,7 @@ flowchart LR
 | Automatisierung | Cloud-Init führt Bash-Skripte aus | Kriterium A5, funktioniert bei jedem Cloud-Anbieter |
 | Bereitstellung AWS | `deploy-aws.sh` mit AWS CLI, Security Group der DB erlaubt nur die Web-SG als Quelle | Ein Befehl genügt (Kriterium A1), Zugriff auf die DB hängt nicht von IP-Bereichen ab |
 | Pakete für den DB-Server | DB-Server ohne öffentliche IP, `apt` läuft über tinyproxy auf dem Web-Server (`WEB_IP:8888`) | Vorgabe der Lehrperson (10.12.2026): DB nur mit privater IP; Security Group erlaubt 8888 nur von der DB-SG |
-| Datenbank-Konfiguration | `READ-COMMITTED`, `binlog_format=ROW`, `utf8mb4` | Empfehlungen aus der Nextcloud-Admin-Doku |
+| Datenbank-Konfiguration | `READ-COMMITTED`, `binlog_format=ROW`, `utf8mb4`, `innodb_log_file_size = 256M` | Empfehlungen aus der Nextcloud-Admin-Doku; die InnoDB-Grösse behebt die Warnung aus Testlauf 2 (T7, PR #11) |
 
 ## 1.3 Ablauf der Automatisierung
 

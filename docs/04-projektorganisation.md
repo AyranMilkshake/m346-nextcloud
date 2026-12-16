@@ -50,7 +50,7 @@ Tatsächlicher Ablauf:
 | 09.12.2026 | PR #1 reviewt und gemergt, Testlauf 1 in AWS (T1–T8), Probleme gefunden (apt-404, öffentliche DB-IP), Frage an die Lehrperson |
 | 10.–11.12.2026 | Antwort der Lehrperson (DB nur private IP), Fixes `apt`-Wiederholung (PR #3) und tinyproxy (PR #4) |
 | 15.12.2026 | Testprotokoll (PR #5), private DB-IP (PR #6), motd (PR #7), Git-Workflow-Doku (PR #8), Doku-Korrekturen (PR #9), Testlauf 2, destroy-Fix (PR #10) mit Nachtest, InnoDB (PR #11), Nachtest von `main` in AWS, Doku für Testlauf 2, Prüfung vor der Abgabe |
-| 16.12.2026 | Review und Merge PR #12, Repository in die Organisation GBS-SG übertragen, Branch-Schutz neu angelegt, Zugriff der Lehrperson erneut geprüft (PR #13), Abgabe |
+| 16.12.2026 | Review und Merge PR #12, Repository in die Organisation GBS-SG übertragen, Branch-Schutz neu angelegt, Zugriff der Lehrperson erneut geprüft (PR #13), Schluss-Check gegen die Bewertungskriterien mit letzten Korrekturen (PR #14, #15), Abgabe |
 
 ## 4.3 Kommunikation mit der Lehrperson
 
