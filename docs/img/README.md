@@ -1,16 +1,13 @@
 # Screenshots
 
-Ablage der Screenshots für das [Testprotokoll](../03-tests.md). Dateinamen wie im Protokoll verwenden:
+Screenshots für das [Testprotokoll](../03-tests.md) und die [Projektorganisation](../04-projektorganisation.md). Welches Bild zu welchem Testfall gehört, steht direkt beim Testfall im Protokoll.
 
-| Datei | Testfall |
+| Namensschema | Bedeutung |
 |---|---|
-| `t1-cloud-init.png` | T1 Cloud-Init |
-| `t2-assistent.png` | T2 Installationsassistent erreichbar |
-| `t3-db-extern.png` | T3 DB von aussen nicht erreichbar |
-| `t4-db-verbindung.png` | T4 Verbindung Web zu DB |
-| `t5-konsole.png` | T5 Konsolenausgabe |
-| `t6-root.png` | T6 DB-Root nur mit Passwort |
-| `t7-installation.png` | T7 Installationsassistent abschliessen |
-| `t8-upload.png` | T8 Login und Upload |
+| `t<Nr>-<inhalt>.png` | Testlauf 1 (09.12.2026), z. B. `t2-assistent.png` |
+| `t<Nr>-<inhalt>-lauf2.png` | Testlauf 2 (15.12.2026), z. B. `t2-assistent-lauf2.png` |
+| `destroy-*.png` | Abbau mit `destroy-aws.sh` und Nachtest |
+| `problem-assistent.png` | Fehlerbild aus Testlauf 1 (Assistent nicht erreichbar) |
+| `collaborators.png` | Lehrperson als Collaborator (Kapitel 4.3) |
 
-Vor dem Einchecken Passwörter auf den Screenshots schwärzen.
+Passwörter sind auf allen Screenshots geschwärzt.

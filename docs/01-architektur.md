@@ -13,6 +13,8 @@ flowchart LR
     end
 ```
 
+*Legende:* Kästen = Server, äusserer Rahmen = privates Netz in AWS, Pfeil = Verbindung in Pfeilrichtung mit Protokoll/Port. Der Benutzer erreicht nur den Web-Server. Der DB-Server ist nur intern erreichbar und holt seine Pakete über den Web-Server.
+
 | Komponente | Server | Zugriff |
 |---|---|---|
 | Apache 2.4 + PHP + Nextcloud-Archiv | Web-Server | öffentlich Port 80/443, SSH 22; Port 8888 (tinyproxy) nur vom DB-Server |

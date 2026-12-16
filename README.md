@@ -25,16 +25,16 @@ Voraussetzung: [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/get
 ./scripts/deploy-aws.sh
 ```
 
-Das Skript legt Security Groups an, startet DB- und Web-Server mit Cloud-Init, wartet bis der Installationsassistent erreichbar ist und gibt URL und Datenbank-Angaben aus. Aufräumen mit `./scripts/destroy-aws.sh`.
+Das Skript legt Security Groups an, startet DB- und Web-Server mit Cloud-Init, wartet bis der Installationsassistent erreichbar ist und gibt URL und Datenbank-Angaben aus. Der DB-Server erhält **keine** öffentliche IP, seine Pakete lädt er über `tinyproxy` auf dem Web-Server (Port 8888). Aufräumen mit `./scripts/destroy-aws.sh`.
 
 ## Quickstart manuell (beliebige Cloud)
 
 ```bash
-# 1. Cloud-Init-Dateien erzeugen (Web-Subnetz, interne IP des DB-Servers)
-./scripts/render.sh 10.0.1.0/24 10.0.1.10
+# 1. Cloud-Init-Dateien erzeugen (Web-Subnetz, interne IP DB-Server, interne IP Web-Server)
+./scripts/render.sh 10.0.1.0/24 10.0.1.10 10.0.1.20
 
-# 2. DB-Server starten, User-Data = rendered/db.user-data.yaml  (interne IP 10.0.1.10)
-# 3. Web-Server starten, User-Data = rendered/web.user-data.yaml
+# 2. DB-Server starten, User-Data = rendered/db.user-data.yaml   (interne IP 10.0.1.10, KEINE öffentliche IP)
+# 3. Web-Server starten, User-Data = rendered/web.user-data.yaml (interne IP 10.0.1.20 + öffentliche IP)
 ```
 
 Nach ca. 3-5 Minuten zeigt die Konsole des Web-Servers die URL sowie die Datenbank-Angaben für den Nextcloud-Installationsassistenten (zusätzlich in `/root/nextcloud-install-info.txt`, nur für root lesbar). `/etc/motd` zeigt nach dem Login nur URL und Status, ohne Passwort:
@@ -65,7 +65,7 @@ Details und Cloud-spezifische Hinweise: [docs/02-inbetriebnahme.md](docs/02-inbe
 ## Voraussetzungen
 
 - Zwei Ubuntu-24.04-LTS-Server im **gleichen privaten Netz** (Cloud-Init-fähiges Image)
-- Web-Server mit öffentlicher IP, Security Group: 22, 80, 443 eingehend
-- DB-Server **ohne** öffentliche Erreichbarkeit der Port 3306 (nur Web-Subnetz)
+- Web-Server mit öffentlicher IP, Security Group: 22, 80, 443 eingehend, 8888 (apt-Proxy) **nur** vom DB-Server
+- DB-Server **ohne** öffentliche IP, Security Group: 3306 und 22 **nur** vom Web-Server
 - `bash`, `openssl`, `python3` auf dem Rechner, auf dem `render.sh` läuft
 - Für `deploy-aws.sh` zusätzlich `aws` (CLI v2) und `curl`; die Default-VPC wird verwendet
